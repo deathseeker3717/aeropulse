@@ -166,3 +166,18 @@ select:focus {outline: none; border-color: #58a6ff;}
     width: 100%;
     border-top: 1px solid #21262d;
 }
+
+.leaflet-tooltip {
+    background: #161b22 !important;
+    color: #e6edf3 !important;
+    border: 1px solid #30363d !important;
+    border-radius: 6px !important;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4) !important;
+}
+
+.leaflet-tooltip-top:before    { border-top-color: #30363d !important; }
+.leaflet-tooltip-bottom:before { border-bottom-color: #30363d !important; }
+.leaflet-tooltip-left:before   { border-left-color: #30363d !important; }
+.leaflet-tooltip-right:before  { border-right-color: #30363d !important; }
