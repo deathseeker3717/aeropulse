@@ -1,4 +1,4 @@
-const map = L.map('map').setView([22.5,78.9],5);
+const map = L.map('map',{attributionControl:false}).setView([22.5,78.9],5);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
 let markerLayer = L.layerGroup().addTo(map);
 
