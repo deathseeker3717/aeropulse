@@ -1,30 +1,37 @@
-const map = L.map('map',{attributionControl:false}).setView([22.5,78.9],5);
+const map = L.map('map', { attributionControl: false }).setView([22.5, 78.9], 5);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
 let markerLayer = L.layerGroup().addTo(map);
 
 const API_CENTERS = [
-    {lat:22.5,lon:78.9}
+    { lat: 10.0, lon: 78.0 },   // South India  (TN, Kerala, Karnataka)
+    { lat: 17.5, lon: 73.5 },   // West-Central (Maharashtra, Goa, Gujarat coast)
+    { lat: 17.5, lon: 83.0 },   // East-Central (AP, Telangana, Odisha)
+    { lat: 26.0, lon: 75.0 },   // North-West   (Rajasthan, Delhi, Punjab)
+    { lat: 26.0, lon: 84.0 },   // North-East   (UP, Bihar, Jharkhand, WB)
+    { lat: 33.0, lon: 76.0 },   // Far North    (J&K, Himachal, Ladakh)
+    { lat: 26.0, lon: 92.0 },   // Northeast    (Assam, Meghalaya, Nagaland)
 ];
 const API_RADIUS_NM = 250;
 
 async function getFlights() {
     const PROXY = "https://api.allorigins.win/raw?url=";
-    const URL = `https://api.adsb.lol/v2/lat/${API_CENTERS[0].lat}/lon/${API_CENTERS[0].lon}/dist/${API_RADIUS_NM}`;
-    try{
-        const response = await fetch(PROXY + encodeURIComponent(URL));
-        const data = await response.json();
-        console.log(data.ac);
-        return data.ac || [];
-    }catch(error){
-        console.log(error);
-        return [];
+    const all = [];
+    for (const c of API_CENTERS) {
+        try {
+            const r = await fetch(PROXY + encodeURIComponent(`https://api.adsb.lol/v2/lat/${c.lat}/lon/${c.lon}/dist/${API_RADIUS_NM}`));
+            const d = await r.json();
+            if (d.ac) all.push(...d.ac);
+        } catch (e) { }
+        await new Promise(r => setTimeout(r, 300));
     }
+    const seen = new Set();
+    return all.filter(f => f.hex && !seen.has(f.hex) && seen.add(f.hex));
 }
 
 let allFlights = [];
 
 function isRisky(f) {
-    return (f.alt_baro != null && f.alt_baro < 3000) || (f.gs != null && f.gs > 500) || ['7700','7600','7500'].includes(f.squawk);
+    return (f.alt_baro != null && f.alt_baro < 3000) || (f.gs != null && f.gs > 500) || ['7700', '7600', '7500'].includes(f.squawk);
 }
 
 function addMarkers(flights) {
